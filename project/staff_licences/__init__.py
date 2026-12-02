@@ -1,6 +1,6 @@
-"""Staff and Licences module (independent).
+"""Vehicles and Assignments module (independent).
 
-Owner: Member 1 - TODO: put your name here
+Owner: Member 2 - TODO: put your name here
 
 This package must NEVER import another module from project/. main.py is the
 only place where modules meet. Each milestone lives in its own file below,
@@ -8,9 +8,9 @@ so a problem in one file cannot stop the others from loading.
 """
 import importlib
 
-MODULE_NAME = "staff_licences"
-MODULE_TITLE = "Staff and Licences"
-OWNER = "Member 1 - TODO: put your name here"
+MODULE_NAME = "vehicles_assignments"
+MODULE_TITLE = "Vehicles and Assignments"
+OWNER = "Member 2 - TODO: put your name here"
 
 MILESTONES = {
     1: ("m1_design", "Object-Oriented Design & UML Modelling"),
