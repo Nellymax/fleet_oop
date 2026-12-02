@@ -1,24 +1,3 @@
-"""Staff and Licences - MILESTONE 1: Object-Oriented Design & UML Modelling
-
-WHAT THIS FILE DOES
-  Records the class plan of the module in DESIGN (class -> purpose) and the
-  links between the classes in RELATIONSHIPS. check() compares both with the
-  real code, so the plan cannot drift away from what was built.
-
-THE PLAN
-  Staff (abstract)  <|--  Driver, Mechanic, SafetyOfficer, Dispatcher, Manager
-  Driver "1" o-- "1..*" DrivingLicence      (aggregation: a driver holds licences)
-  StaffRegistry "1" o-- "0..*" Staff        (aggregation: the registry holds staff)
-
-  The UML class diagram and the reason for each relationship type are in
-  docs/staff_licences.md (Milestone 1). The diagram is a Mermaid block there
-  and can be pasted into docs/uml.md or https://mermaid.live for the slides.
-
-HOW THIS FILE IS USED
-- main.py calls check() and shows the status it returns: "PASS", "FAIL" or "TODO".
-- Keep this file self-contained: do NOT import other modules from project/.
-- Run only this module:  python -c "import project.staff_licences as m; print(m.run_all())"
-"""
 import importlib
 import inspect
 
