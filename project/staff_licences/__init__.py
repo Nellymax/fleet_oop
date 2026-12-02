@@ -1,6 +1,6 @@
 """Vehicles and Assignments module (independent).
 
-Owner: Member 2 - TODO: put your name here
+Owner: Namatovu Maxensia
 
 This package must NEVER import another module from project/. main.py is the
 only place where modules meet. Each milestone lives in its own file below,
@@ -10,7 +10,7 @@ import importlib
 
 MODULE_NAME = "vehicles_assignments"
 MODULE_TITLE = "Vehicles and Assignments"
-OWNER = "Member 2 - TODO: put your name here"
+OWNER = "Namatovu Maxensia"
 
 MILESTONES = {
     1: ("m1_design", "Object-Oriented Design & UML Modelling"),
