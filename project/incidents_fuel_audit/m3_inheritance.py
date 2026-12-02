@@ -1,32 +1,70 @@
-"""Incidents, Fuel and Audit - MILESTONE 3: Inheritance and Code Reusability
-
-WHAT TO DO (generic instructions - replace this text with your own notes when done)
-  1. Build at least one natural inheritance hierarchy: a base class plus specialised subclasses.
-  2. Put shared attributes and behaviour in the base class; put only what differs in subclasses.
-  3. Show the reuse (for example call super().__init__ and reuse base methods).
-  4. In docs/incidents_fuel_audit.md, discuss ONE design risk of inheritance and how you avoided it.
-
-HINTS FOR THIS MODULE
-  Incident holds trip, date, location, injuries, fatalities, cause;
-  MinorIncident ... FatalIncident specialise reporting rules. Risk to
-  discuss: severity as a class vs an attribute when severity can change;
-  state your choice and why.
-
-HOW THIS FILE IS USED
-- main.py calls check() and shows the status it returns: "PASS", "FAIL" or "TODO".
-- Keep this file self-contained: do NOT import other modules from project/.
-- Run only this module:  python -c "import project.incidents_fuel_audit as m; print(m.run_all())"
-"""
+"""Incidents, Fuel and Audit - MILESTONE 3: Inheritance and Code Reusability"""
 
 TITLE = "Inheritance and Code Reusability"
-INSTRUCTIONS = "See the module docstring at the top of this file."
+INSTRUCTIONS = "See the module docstring at the top of this file"
 
+class Incident:
+    def __init__(self, trip_id, date, location, injuries=0, fatalities=0, cause=""):
+        self.trip_id = trip_id
+        self.date = date
+        self.location = location
+        self.injuries = injuries
+        self.fatalities = fatalities
+        self.cause = cause
+
+    def summary(self):
+        return f"{self.trip_id} | {self.date} | {self.location} | injuries={self.injuries} fatalities={self.fatalities} | {self.cause}"
+
+    def reporting_rule(self):
+        return "Log incident in audit log"
+
+    def requires_report(self):
+        return False
+
+class MinorIncident(Incident):
+    def __init__(self, trip_id, date, location, cause=""):
+        super().__init__(trip_id, date, location, injuries=0, fatalities=0, cause=cause)
+
+    def reporting_rule(self):
+        return "Log only - no external report needed"
+
+    def requires_report(self):
+        return False
+
+class SevereIncident(Incident):
+    def __init__(self, trip_id, date, location, injuries, cause=""):
+        super().__init__(trip_id, date, location, injuries=injuries, fatalities=0, cause=cause)
+
+    def reporting_rule(self):
+        return "Internal report to manager within 24h"
+
+    def requires_report(self):
+        return True
+
+class FatalIncident(Incident):
+    def __init__(self, trip_id, date, location, injuries, fatalities, cause=""):
+        super().__init__(trip_id, date, location, injuries=injuries, fatalities=fatalities, cause=cause)
+
+    def reporting_rule(self):
+        return "Immediate report to police + management + audit log"
+
+    def requires_report(self):
+        return True
 
 def check():
-    """Return {"status": "PASS" | "FAIL" | "TODO", "message": "..."}.
-
-    TODO: replace the body with real checks for this milestone. Keep returning
-    "TODO" until your work is finished, then return "PASS" when every
-    assertion holds (or "FAIL" with a message explaining what broke).
-    """
-    return {"status": "TODO", "message": "Milestone 3 not implemented yet."}
+    try:
+        m = MinorIncident("T1", "2026-01-01", "Kampala", cause="Scratch")
+        s = SevereIncident("T2", "2026-01-02", "Mukono", injuries=2, cause="Crash")
+        f = FatalIncident("T3", "2026-01-03", "Jinja", injuries=3, fatalities=1, cause="Crash")
+        assert isinstance(m, Incident) and isinstance(s, Incident) and isinstance(f, Incident)
+        assert m.trip_id == "T1" and s.injuries == 2 and f.fatalities == 1
+        assert "Kampala" in m.summary()
+        assert "Log only" in m.reporting_rule()
+        assert "manager" in s.reporting_rule()
+        assert "police" in f.reporting_rule()
+        assert m.requires_report() is False
+        assert s.requires_report() is True
+        assert f.requires_report() is True
+        return {"status": "PASS", "message": "M3 works: base + 3 subclasses reuse super().__init__ and specialise reporting"}
+    except Exception as e:
+        return {"status": "FAIL", "message": str(e)}
