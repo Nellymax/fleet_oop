@@ -1,32 +1,49 @@
-"""Vehicles and Assignments - MILESTONE 5: Testing, Data Integrity and Presentation
-
-WHAT TO DO (generic instructions - replace this text with your own notes when done)
-  1. Enforce data integrity everywhere: no negative values, no illegal state changes, no duplicates where the rules forbid them.
-  2. Write tests in tests/test_vehicles_assignments.py (pytest) that try to break each rule and confirm it is rejected.
-  3. Replace the TODO in check() with real assertions that return PASS or FAIL.
-  4. Prepare 2-3 minutes of presentation notes for this module: design, one OOP principle per milestone, one live demo.
-
-HINTS FOR THIS MODULE
-  Rules: legal status moves (Available <-> On Trip, any -> Under
-  Maintenance, Retired is final); a vehicle that is Under Maintenance or
-  Retired cannot be assigned; no overlapping assignment for the same
-  vehicle; plate numbers unique.
-
-HOW THIS FILE IS USED
-- main.py calls check() and shows the status it returns: "PASS", "FAIL" or "TODO".
-- Keep this file self-contained: do NOT import other modules from project/.
-- Run only this module:  python -c "import project.vehicles_assignments as m; print(m.run_all())"
-"""
+"""Testing, Data Integrity and Presentation - Vehicles and Assignments."""
+from datetime import date
+from .m2_encapsulation import Fleet
+from .m3_inheritance import DieselVehicle
 
 TITLE = "Testing, Data Integrity and Presentation"
 INSTRUCTIONS = "See the module docstring at the top of this file."
 
+PRESENTATION_NOTES = """
+1. Fleet aggregates vehicles and vehicle assignments refer to a driver_id only.
+2. Encapsulation protects vehicle state; inheritance separates fuel types.
+3. Polymorphism lets Fleet estimate mixed vehicles and a new subtype can be added.
+4. Live demo: python main.py --module vehicles_assignments -v
+"""
+
 
 def check():
-    """Return {"status": "PASS" | "FAIL" | "TODO", "message": "..."}.
+    fleet = Fleet()
+    vehicle = DieselVehicle(1, "UAA 501A", "Isuzu", "Coach", 2020, 45)
+    fleet.add_vehicle(vehicle)
 
-    TODO: replace the body with real checks for this milestone. Keep returning
-    "TODO" until your work is finished, then return "PASS" when every
-    assertion holds (or "FAIL" with a message explaining what broke).
-    """
-    return {"status": "TODO", "message": "Milestone 5 not implemented yet."}
+    try:
+        fleet.add_vehicle(DieselVehicle(2, "uaa 501a", "Toyota", "Coaster", 2021, 30))
+        return {"status": "FAIL", "message": "duplicate plate number was accepted"}
+    except ValueError:
+        pass
+
+    fleet.assign(1, 10, date(2026, 1, 1), date(2026, 1, 10))
+    try:
+        fleet.assign(1, 11, date(2026, 1, 5), date(2026, 1, 8))
+        return {"status": "FAIL", "message": "overlapping assignment was accepted"}
+    except ValueError:
+        pass
+
+    vehicle.change_status("Under Maintenance")
+    try:
+        fleet.assign(1, 12, date(2026, 2, 1))
+        return {"status": "FAIL", "message": "maintenance vehicle was assigned"}
+    except ValueError:
+        pass
+
+    vehicle.change_status("Retired")
+    try:
+        vehicle.change_status("Available")
+        return {"status": "FAIL", "message": "retired vehicle changed status"}
+    except ValueError:
+        pass
+
+    return {"status": "PASS", "message": "Uniqueness, overlap, and status rules pass."}

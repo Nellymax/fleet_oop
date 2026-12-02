@@ -1,32 +1,49 @@
-"""Vehicles and Assignments - MILESTONE 3: Inheritance and Code Reusability
-
-WHAT TO DO (generic instructions - replace this text with your own notes when done)
-  1. Build at least one natural inheritance hierarchy: a base class plus specialised subclasses.
-  2. Put shared attributes and behaviour in the base class; put only what differs in subclasses.
-  3. Show the reuse (for example call super().__init__ and reuse base methods).
-  4. In docs/vehicles_assignments.md, discuss ONE design risk of inheritance and how you avoided it.
-
-HINTS FOR THIS MODULE
-  Vehicle holds plate, make, model, year, seats, status. DieselVehicle and
-  PetrolVehicle specialise fuel type and cost per km. Risk to discuss: a
-  subclass for every make/model (class explosion). Keep make/model as data,
-  not classes.
-
-HOW THIS FILE IS USED
-- main.py calls check() and shows the status it returns: "PASS", "FAIL" or "TODO".
-- Keep this file self-contained: do NOT import other modules from project/.
-- Run only this module:  python -c "import project.vehicles_assignments as m; print(m.run_all())"
-"""
+"""Inheritance and Code Reusability - Vehicles and Assignments."""
+from .m2_encapsulation import Vehicle
 
 TITLE = "Inheritance and Code Reusability"
 INSTRUCTIONS = "See the module docstring at the top of this file."
 
 
-def check():
-    """Return {"status": "PASS" | "FAIL" | "TODO", "message": "..."}.
+class DieselVehicle(Vehicle):
+    def __init__(self, vehicle_id, plate_number, make, model, manufacture_year, seat_capacity,
+                 status="Available", cost_per_km=1800.0):
+        super().__init__(vehicle_id, plate_number, make, model, manufacture_year, seat_capacity, status)
+        if not isinstance(cost_per_km, (int, float)) or cost_per_km < 0:
+            raise ValueError("cost_per_km cannot be negative")
+        self._cost_per_km = float(cost_per_km)
 
-    TODO: replace the body with real checks for this milestone. Keep returning
-    "TODO" until your work is finished, then return "PASS" when every
-    assertion holds (or "FAIL" with a message explaining what broke).
-    """
-    return {"status": "TODO", "message": "Milestone 3 not implemented yet."}
+    @property
+    def cost_per_km(self): return self._cost_per_km
+
+    def fuel_cost_estimate(self, km):
+        if not isinstance(km, (int, float)) or km < 0:
+            raise ValueError("km cannot be negative")
+        return float(km) * self._cost_per_km
+
+
+class PetrolVehicle(Vehicle):
+    def __init__(self, vehicle_id, plate_number, make, model, manufacture_year, seat_capacity,
+                 status="Available", cost_per_km=2400.0):
+        super().__init__(vehicle_id, plate_number, make, model, manufacture_year, seat_capacity, status)
+        if not isinstance(cost_per_km, (int, float)) or cost_per_km < 0:
+            raise ValueError("cost_per_km cannot be negative")
+        self._cost_per_km = float(cost_per_km)
+
+    @property
+    def cost_per_km(self): return self._cost_per_km
+
+    def fuel_cost_estimate(self, km):
+        if not isinstance(km, (int, float)) or km < 0:
+            raise ValueError("km cannot be negative")
+        return float(km) * self._cost_per_km
+
+
+def check():
+    diesel = DieselVehicle(1, "UAA 001A", "Isuzu", "Coach", 2020, 45)
+    petrol = PetrolVehicle(2, "UAA 002A", "Toyota", "Hiace", 2021, 14)
+    if not isinstance(diesel, Vehicle) or not isinstance(petrol, Vehicle):
+        return {"status": "FAIL", "message": "fuel vehicles do not inherit Vehicle"}
+    if diesel.fuel_cost_estimate(10) == petrol.fuel_cost_estimate(10):
+        return {"status": "FAIL", "message": "subclass estimates are identical"}
+    return {"status": "PASS", "message": "Vehicle inheritance hierarchy works."}

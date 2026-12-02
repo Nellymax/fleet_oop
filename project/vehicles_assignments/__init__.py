@@ -10,7 +10,7 @@ import importlib
 
 MODULE_NAME = "vehicles_assignments"
 MODULE_TITLE = "Vehicles and Assignments"
-OWNER = "Member 2 - TODO: put your name here"
+OWNER = "Member 2"
 
 MILESTONES = {
     1: ("m1_design", "Object-Oriented Design & UML Modelling"),
@@ -48,3 +48,7 @@ def run_milestone(number):
 def run_all():
     """Run all five milestone checks for this module."""
     return [run_milestone(n) for n in MILESTONES]
+
+
+from .m2_encapsulation import Fleet, Vehicle, VehicleAssignment
+from .m3_inheritance import DieselVehicle, PetrolVehicle
