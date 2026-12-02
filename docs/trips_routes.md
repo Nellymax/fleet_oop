@@ -1,6 +1,6 @@
 # Module 3: Trips and Routes
 
-- **Owner:** TODO: put your name here
+- **Owner:** TODO: EMURON JOY
 - **Package:** `project/trips_routes/`
 - **Main classes (suggested):** Route, ShortRoute, LongRoute, Trip
 - **Test file:** `tests/test_trips_routes.py`
