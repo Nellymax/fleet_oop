@@ -1,7 +1,7 @@
 
 from datetime import datetime
 
-#encapsulation demonstration 
+#encapsulation demonstration part 1
 class Route:
     def __init__(self, name, origin, destination, distance_km):
         if not name or not origin or not destination:
