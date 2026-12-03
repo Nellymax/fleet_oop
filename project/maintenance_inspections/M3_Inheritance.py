@@ -1,86 +1,32 @@
 """Maintenance and Inspections - MILESTONE 3: Inheritance and Code Reusability
 
-DESIGN RISK & MITIGATION:
-- Risk: Tight coupling / Fragile Base Class where MaintenanceJob knows too much
-  about subclass types (e.g., checking `isinstance` inside the parent class).
-- Mitigation: Keep MaintenanceJob completely generic—holding only shared fields
-  (asset_id, technician_id, dates, base_cost) and common lifecycle methods, while
-  subclasses define specialized attributes and cost/priority rules.
+WHAT TO DO (generic instructions - replace this text with your own notes when done)
+  1. Build at least one natural inheritance hierarchy: a base class plus specialised subclasses.
+  2. Put shared attributes and behaviour in the base class; put only what differs in subclasses.
+  3. Show the reuse (for example call super().__init__ and reuse base methods).
+  4. In docs/maintenance_inspections.md, discuss ONE design risk of inheritance and how you avoided it.
+
+HINTS FOR THIS MODULE
+  MaintenanceJob holds vehicle, mechanic, dates, cost;
+  RoutineService/Repair/EmergencyRepair specialise priority and cost rules.
+  Risk to discuss: base class that knows too much about subclasses. Keep the
+  base generic.
+
+HOW THIS FILE IS USED
+- main.py calls check() and shows the status it returns: "PASS", "FAIL" or "TODO".
+- Keep this file self-contained: do NOT import other modules from project/.
+- Run only this module:  python -c "import project.maintenance_inspections as m; print(m.run_all())"
 """
-from datetime import date
 
 TITLE = "Inheritance and Code Reusability"
-INSTRUCTIONS = "Base MaintenanceJob extended by RoutineService, Repair, and EmergencyRepair."
-
-
-class MaintenanceJob:
-    """Generic base class for all SACCO branch and IT maintenance tasks."""
-
-    def __init__(self, job_id: str, asset_id: str, technician_id: str, start_date: date, base_cost: float):
-        if base_cost < 0:
-            raise ValueError("base_cost cannot be negative.")
-        self.job_id = job_id
-        self.asset_id = asset_id
-        self.technician_id = technician_id
-        self.start_date = start_date
-        self.end_date = None
-        self.base_cost = float(base_cost)
-
-    def close_job(self, end_date: date):
-        if end_date < self.start_date:
-            raise ValueError("end_date cannot be earlier than start_date.")
-        self.end_date = end_date
-
-    def format_ticket(self) -> str:
-        state = "Closed" if self.end_date else "Open"
-        return f"[{self.job_id}] Asset: {self.asset_id} | Status: {state}"
-
-
-class RoutineService(MaintenanceJob):
-    """Scheduled preventative maintenance (e.g., backup generator servicing, UPS battery test)."""
-
-    def __init__(self, job_id: str, asset_id: str, technician_id: str, start_date: date, base_cost: float, interval_days: int):
-        super().__init__(job_id, asset_id, technician_id, start_date, base_cost)
-        if interval_days <= 0:
-            raise ValueError("interval_days must be positive.")
-        self.interval_days = interval_days
-        self.priority_rank = 3
-
-
-class Repair(MaintenanceJob):
-    """Standard corrective repair (e.g., replacing a damaged branch router or note counter)."""
-
-    def __init__(self, job_id: str, asset_id: str, technician_id: str, start_date: date, base_cost: float, parts_cost: float):
-        super().__init__(job_id, asset_id, technician_id, start_date, base_cost)
-        if parts_cost < 0:
-            raise ValueError("parts_cost cannot be negative.")
-        self.parts_cost = float(parts_cost)
-        self.priority_rank = 2
-
-
-class EmergencyRepair(Repair):
-    """Critical SACCO outage repair (e.g., core banking server crash, vault lock malfunction)."""
-
-    def __init__(self, job_id: str, asset_id: str, technician_id: str, start_date: date, base_cost: float, parts_cost: float, emergency_fee: float):
-        super().__init__(job_id, asset_id, technician_id, start_date, base_cost, parts_cost)
-        if emergency_fee < 0:
-            raise ValueError("emergency_fee cannot be negative.")
-        self.emergency_fee = float(emergency_fee)
-        self.priority_rank = 1
+INSTRUCTIONS = "See the module docstring at the top of this file."
 
 
 def check():
-    """Verify inheritance hierarchy and super() attribute/method reuse."""
-    try:
-        dt = date(2026, 9, 1)
-        routine = RoutineService("J-10", "GEN-BRANCH-01", "TECH-01", dt, 120000, 90)
-        emergency = EmergencyRepair("J-11", "SVR-CORE-01", "TECH-02", dt, 200000, 450000, 100000)
+    """Return {"status": "PASS" | "FAIL" | "TODO", "message": "..."}.
 
-        assert isinstance(routine, MaintenanceJob)
-        assert isinstance(emergency, Repair) and isinstance(emergency, MaintenanceJob)
-        assert routine.format_ticket() == "[J-10] Asset: GEN-BRANCH-01 | Status: Open"
-        assert emergency.priority_rank < routine.priority_rank
-
-        return {"status": "PASS", "message": "Inheritance hierarchy and super() reuse verified."}
-    except Exception as exc:
-        return {"status": "FAIL", "message": str(exc)}
+    TODO: replace the body with real checks for this milestone. Keep returning
+    "TODO" until your work is finished, then return "PASS" when every
+    assertion holds (or "FAIL" with a message explaining what broke).
+    """
+    return {"status": "TODO", "message": "Milestone 3 not implemented yet."}
