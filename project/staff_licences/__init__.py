@@ -1,6 +1,6 @@
 """Staff and Licences module (independent).
 
-Owner: Member 1 - TODO: put your name here
+Owner: Member 1 - TODO: Namatovu Maxensia
 
 This package must NEVER import another module from project/. main.py is the
 only place where modules meet. Each milestone lives in its own file below,
