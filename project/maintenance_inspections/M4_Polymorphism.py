@@ -1,114 +1,36 @@
 """Maintenance and Inspections - MILESTONE 4: Polymorphism and Flexible Behavior
 
-Demonstrates polymorphism via `priority()` and `estimated_cost()`.
-Any new subclass (e.g., SecurityUpgrade) works automatically in MaintenanceQueue
-without changing any queue logic.
+WHAT TO DO (generic instructions - replace this text with your own notes when done)
+  1. Give the base class (or an abstract interface) one method that every subclass overrides differently.
+  2. Write a short demo that loops over a mixed list of subclass objects and calls that one method.
+  3. Show how a NEW subclass could be added without changing the calling code.
+  4. Put the demo in the demo() function below so it can be run during the presentation.
+
+HINTS FOR THIS MODULE
+  priority() and estimated_cost() overridden per job type; a workshop queue
+  sorts and processes a mixed list of jobs through the same calls.
+
+HOW THIS FILE IS USED
+- main.py calls check() and shows the status it returns: "PASS", "FAIL" or "TODO".
+- Keep this file self-contained: do NOT import other modules from project/.
+- Run only this module:  python -c "import project.maintenance_inspections as m; print(m.run_all())"
 """
-from abc import ABC, abstractmethod
 
 TITLE = "Polymorphism and Flexible Behavior"
-INSTRUCTIONS = "Polymorphic priority sorting and cost calculation across SACCO maintenance jobs."
-
-
-class BaseMaintenanceJob(ABC):
-    """Abstract interface defining polymorphic methods for all SACCO job types."""
-
-    def __init__(self, job_id: str, asset_id: str, base_cost: float):
-        self.job_id = job_id
-        self.asset_id = asset_id
-        self.base_cost = float(base_cost)
-
-    @abstractmethod
-    def priority(self) -> int:
-        """Return urgency rank (1 = highest priority)."""
-        pass
-
-    @abstractmethod
-    def estimated_cost(self) -> float:
-        """Return total estimated cost in UGX."""
-        pass
-
-
-class RoutineService(BaseMaintenanceJob):
-    def priority(self) -> int:
-        return 3
-
-    def estimated_cost(self) -> float:
-        # Base labor + 5% standard consumables allowance
-        return self.base_cost * 1.05
-
-
-class Repair(BaseMaintenanceJob):
-    def __init__(self, job_id: str, asset_id: str, base_cost: float, parts_cost: float):
-        super().__init__(job_id, asset_id, base_cost)
-        self.parts_cost = float(parts_cost)
-
-    def priority(self) -> int:
-        return 2
-
-    def estimated_cost(self) -> float:
-        return self.base_cost + self.parts_cost
-
-
-class EmergencyRepair(Repair):
-    def __init__(self, job_id: str, asset_id: str, base_cost: float, parts_cost: float, callout_fee: float):
-        super().__init__(job_id, asset_id, base_cost, parts_cost)
-        self.callout_fee = float(callout_fee)
-
-    def priority(self) -> int:
-        return 1
-
-    def estimated_cost(self) -> float:
-        # 25% urgent SLA surcharge on labor + replacement parts + callout fee
-        return (self.base_cost * 1.25) + self.parts_cost + self.callout_fee
-
-
-class MaintenanceQueue:
-    """Processes mixed SACCO maintenance jobs uniformly through polymorphic methods."""
-
-    def __init__(self):
-        self._jobs: list[BaseMaintenanceJob] = []
-
-    def add_job(self, job: BaseMaintenanceJob):
-        self._jobs.append(job)
-
-    def prioritized_jobs(self) -> list[BaseMaintenanceJob]:
-        return sorted(self._jobs, key=lambda j: j.priority())
-
-    def total_budget(self) -> float:
-        return sum(j.estimated_cost() for j in self._jobs)
+INSTRUCTIONS = "See the module docstring at the top of this file."
 
 
 def demo():
-    """Live presentation demo showing polymorphic dispatch on mixed SACCO jobs."""
-    queue = MaintenanceQueue()
-    queue.add_job(RoutineService("SRV-01", "AC-HALL-02", 100000))
-    queue.add_job(EmergencyRepair("EMG-02", "SVR-CORE-01", 200000, 500000, 100000))
-    queue.add_job(Repair("REP-03", "ATM-LOBBY-01", 150000, 250000))
-
-    print("=== SACCO OPERATIONS MAINTENANCE QUEUE ===")
-    for job in queue.prioritized_jobs():
-        print(f"Priority {job.priority()} | {job.__class__.__name__:<15} | "
-              f"Asset: {job.asset_id:<12} | Est. Cost: UGX {job.estimated_cost():,.0f}")
-    print(f"Total Estimated Budget: UGX {queue.total_budget():,.0f}")
+    """TODO: build the mixed list of objects and show one call behaving differently.
+    This is what you run live during the presentation."""
+    print("Milestone 4 demo not written yet.")
 
 
 def check():
-    """Verify polymorphic sorting and cost calculations."""
-    try:
-        queue = MaintenanceQueue()
-        j1 = RoutineService("J1", "A1", 100)            # priority 3, cost 105
-        j2 = EmergencyRepair("J2", "A2", 100, 50, 25)   # priority 1, cost 125 + 50 + 25 = 200
-        j3 = Repair("J3", "A3", 100, 40)                # priority 2, cost 140
+    """Return {"status": "PASS" | "FAIL" | "TODO", "message": "..."}.
 
-        queue.add_job(j1)
-        queue.add_job(j2)
-        queue.add_job(j3)
-
-        ordered = queue.prioritized_jobs()
-        assert [j.job_id for j in ordered] == ["J2", "J3", "J1"]
-        assert round(queue.total_budget(), 2) == 445.00
-
-        return {"status": "PASS", "message": "Polymorphic priority() and estimated_cost() verified."}
-    except Exception as exc:
-        return {"status": "FAIL", "message": str(exc)}
+    TODO: replace the body with real checks for this milestone. Keep returning
+    "TODO" until your work is finished, then return "PASS" when every
+    assertion holds (or "FAIL" with a message explaining what broke).
+    """
+    return {"status": "TODO", "message": "Milestone 4 not implemented yet."}
