@@ -1,19 +1,19 @@
-"""Fleet Management System (OOP project) - entry point.
+"""Fleet Management System - application entry point.
 
-Imports every module and runs the five milestone checks of each one.
-A module that fails to import, or a milestone that raises, is reported and
-skipped: it never stops the other modules.
+Loads all five project packages and executes every milestone (M1-M5).
+Each milestone is imported separately through its package registry so an
+error in one milestone does not prevent the remaining files from running.
 
-Usage:
-    python main.py                      run everything
-    python main.py --module trips_routes
-    python main.py -v                   also print each milestone's message
-Exit code: 0 when nothing FAILED/ERRORED (TODO is allowed), 1 otherwise.
+Run from the project root:
+    python main.py
+    python main.py -v
+    python main.py --module staff_licences -v
 """
 import argparse
 import importlib
 import sys
 
+# These names must match the folders inside project/.
 MODULES = [
     "staff_licences",
     "vehicles_assignments",
@@ -23,10 +23,11 @@ MODULES = [
 ]
 
 BAD = {"FAIL", "ERROR", "IMPORT-ERROR"}
+MILESTONES = range(1, 6)
 
 
 def load_module(name):
-    """Return (module, None) or (None, error_text). Never raises."""
+    """Import one project package; return (module, error)."""
     try:
         return importlib.import_module(f"project.{name}"), None
     except Exception as exc:
@@ -34,51 +35,86 @@ def load_module(name):
 
 
 def run(module_names):
-    """Run the chosen modules and return a list of result dicts."""
+    """Import and run every milestone file in the selected packages."""
     results = []
+
     for name in module_names:
-        module, error = load_module(name)
-        if module is None:
-            for n in range(1, 6):
-                results.append({"module": name, "milestone": n, "title": "-",
-                                "status": "IMPORT-ERROR", "message": error})
+        package, error = load_module(name)
+
+        if package is None:
+            for number in MILESTONES:
+                results.append({
+                    "module": name,
+                    "milestone": number,
+                    "title": "-",
+                    "status": "IMPORT-ERROR",
+                    "message": error,
+                })
             continue
-        try:
-            results.extend(module.run_all())
-        except Exception as exc:
-            for n in range(1, 6):
-                results.append({"module": name, "milestone": n, "title": "-",
-                                "status": "ERROR", "message": f"{type(exc).__name__}: {exc}"})
+
+        # Import and execute M1, M2, M3, M4 and M5 independently.
+        for number in MILESTONES:
+            try:
+                result = package.run_milestone(number)
+                # Use the folder name, even if a package's metadata is incorrect.
+                result["module"] = name
+                results.append(result)
+            except Exception as exc:
+                results.append({
+                    "module": name,
+                    "milestone": number,
+                    "title": "-",
+                    "status": "ERROR",
+                    "message": f"{type(exc).__name__}: {exc}",
+                })
+
     return results
 
 
 def print_report(results, verbose=False):
-    names = []
-    for r in results:
-        if r["module"] not in names:
-            names.append(r["module"])
-    print(f"{'MODULE':<26}" + "".join(f"{'M' + str(i):<14}" for i in range(1, 6)))
+    """Display a summary table and, optionally, each milestone message."""
+    print(f"{'MODULE':<26}" + "".join(f"{'M' + str(i):<14}" for i in MILESTONES))
     print("-" * 96)
-    for name in names:
-        row = {r["milestone"]: r["status"] for r in results if r["module"] == name}
-        print(f"{name:<26}" + "".join(f"{row.get(i, '-'):<14}" for i in range(1, 6)))
+
+    for name in dict.fromkeys(result["module"] for result in results):
+        row = {
+            result["milestone"]: result["status"]
+            for result in results if result["module"] == name
+        }
+        print(f"{name:<26}" + "".join(
+            f"{row.get(number, '-'):<14}" for number in MILESTONES
+        ))
+
     if verbose:
         print()
-        for r in results:
-            print(f"[{r['status']}] {r['module']} M{r['milestone']}: {r['message']}")
+        for result in results:
+            print(
+                f"[{result['status']}] {result['module']} "
+                f"M{result['milestone']}: {result['message']}"
+            )
+
     total = len(results)
-    passed = sum(r["status"] == "PASS" for r in results)
+    passed = sum(result["status"] == "PASS" for result in results)
     print(f"\n{passed}/{total} milestone checks passing.")
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Run all module milestone checks.")
-    parser.add_argument("--module", choices=MODULES, help="run a single module")
-    parser.add_argument("-v", "--verbose", action="store_true")
+    parser = argparse.ArgumentParser(
+        description="Import and run all Fleet Management System modules."
+    )
+    parser.add_argument(
+        "--module", choices=MODULES, help="run only one project module"
+    )
+    parser.add_argument(
+        "-v", "--verbose", action="store_true",
+        help="print the message from every milestone"
+    )
     args = parser.parse_args(argv)
-    results = run([args.module] if args.module else MODULES)
+
+    selected_modules = [args.module] if args.module else MODULES
+    results = run(selected_modules)
     print_report(results, args.verbose)
-    return 1 if any(r["status"] in BAD for r in results) else 0
+    return 1 if any(result["status"] in BAD for result in results) else 0
 
 
 if __name__ == "__main__":
