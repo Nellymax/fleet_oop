@@ -23,7 +23,11 @@ INSTRUCTIONS = "See the module docstring at the top of this file."
 
 # TODO: fill this in with your real class plan (class name -> short purpose).
 DESIGN = {
-    # "ClassName": "what it represents",
+    "Vehicle": "base fleet vehicle",
+    "DieselVehicle": "diesel-powered vehicle",
+    "PetrolVehicle": "petrol-powered vehicle",
+    "VehicleAssignment": "driver and date range assigned to a vehicle",
+    "Fleet": "in-memory registry of vehicles and assignments",
 }
 
 

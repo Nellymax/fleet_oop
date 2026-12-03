@@ -51,7 +51,7 @@ classDiagram
     Driver "1" o-- "1..*" DrivingLicence : holds
 ```
 
-**Relationship explanation:** TODO
+**Relationship explanation:** Fleet uses aggregation because its vehicles belong to the registry while remaining independent domain objects. Vehicle uses inheritance for fuel-type specialisation and association for assignments. Make and model remain data to avoid class explosion.
 
 ## Module 2: Vehicles and Assignments
 
@@ -87,7 +87,7 @@ classDiagram
     Vehicle "1" -- "0..*" VehicleAssignment : is assigned
 ```
 
-**Relationship explanation:** TODO
+**Relationship explanation:** Fleet uses aggregation because its vehicles belong to the registry while remaining independent domain objects. Vehicle uses inheritance for fuel-type specialisation and association for assignments. Make and model remain data to avoid class explosion.
 
 ## Module 3: Trips and Routes
 
