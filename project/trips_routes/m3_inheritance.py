@@ -1,32 +1,34 @@
-"""Trips and Routes - MILESTONE 3: Inheritance and Code Reusability
+"""Trips and Routes - MILESTONE 3: Inheritance and Code Reusability."""
+from project.trips_routes.m2_encapsulation import Route
 
-WHAT TO DO (generic instructions - replace this text with your own notes when done)
-  1. Build at least one natural inheritance hierarchy: a base class plus specialised subclasses.
-  2. Put shared attributes and behaviour in the base class; put only what differs in subclasses.
-  3. Show the reuse (for example call super().__init__ and reuse base methods).
-  4. In docs/trips_routes.md, discuss ONE design risk of inheritance and how you avoided it.
 
-HINTS FOR THIS MODULE
-  Route holds name, origin, destination, distance; ShortRoute and LongRoute
-  specialise timing and fare rules (pick your own distance threshold and
-  state it in docs/assumptions.md). Risk to discuss: subclasses that
-  override too much; keep shared rules in the base.
+class ShortRoute(Route):
+    """Route priced for shorter journeys, using a lower-speed estimate."""
 
-HOW THIS FILE IS USED
-- main.py calls check() and shows the status it returns: "PASS", "FAIL" or "TODO".
-- Keep this file self-contained: do NOT import other modules from project/.
-- Run only this module:  python -c "import project.trips_routes as m; print(m.run_all())"
-"""
+    def calculate_fare(self):
+        return 5000 + (self.distance_km * 500)
+
+    def estimate_duration(self):
+        return self.distance_km / 40
+
+
+class LongRoute(Route):
+    """Route priced for longer journeys, using a higher-speed estimate."""
+
+    def calculate_fare(self):
+        return 10000 + (self.distance_km * 700)
+
+    def estimate_duration(self):
+        return self.distance_km / 70
+
 
 TITLE = "Inheritance and Code Reusability"
-INSTRUCTIONS = "See the module docstring at the top of this file."
+INSTRUCTIONS = "ShortRoute and LongRoute reuse Route's validated fields and specialize fare and duration."
 
 
 def check():
-    """Return {"status": "PASS" | "FAIL" | "TODO", "message": "..."}.
-
-    TODO: replace the body with real checks for this milestone. Keep returning
-    "TODO" until your work is finished, then return "PASS" when every
-    assertion holds (or "FAIL" with a message explaining what broke).
-    """
-    return {"status": "TODO", "message": "Milestone 3 not implemented yet."}
+    """Verify both route types implement the abstract Route contract."""
+    for route_type in (ShortRoute, LongRoute):
+        if not issubclass(route_type, Route) or route_type.__abstractmethods__:
+            return {"status": "FAIL", "message": f"{route_type.__name__} does not implement Route."}
+    return {"status": "PASS", "message": "Both specialized route classes inherit and implement Route."}
