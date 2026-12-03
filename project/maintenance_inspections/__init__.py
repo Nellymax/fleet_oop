@@ -1,6 +1,6 @@
 """Maintenance and Inspections module (independent).
 
-Owner: Member 4 - TODO: put your name here
+Owner: Member 4 - TODO: OKWARE GERALD JUNIOR S25B13/002
 
 This package must NEVER import another module from project/. main.py is the
 only place where modules meet. Each milestone lives in its own file below,
@@ -10,7 +10,7 @@ import importlib
 
 MODULE_NAME = "maintenance_inspections"
 MODULE_TITLE = "Maintenance and Inspections"
-OWNER = "Member 4 - TODO: put your name here"
+OWNER = "Member 4 - TODO: OKWARE GERALD JUNIOR"
 
 MILESTONES = {
     1: ("m1_design", "Object-Oriented Design & UML Modelling"),
@@ -39,7 +39,7 @@ def run_milestone(number):
         result = load_milestone(number).check()
         status = result.get("status", "ERROR")
         message = result.get("message", "")
-    except Exception as exc:  # one broken milestone must not break the rest
+    except Exception as exc:
         status, message = "ERROR", f"{type(exc).__name__}: {exc}"
     return {"module": MODULE_NAME, "milestone": number, "title": title,
             "status": status, "message": message}
