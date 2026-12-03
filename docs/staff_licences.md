@@ -1,6 +1,6 @@
 # Module 1: Staff and Licences
 
-- **Owner:** TODO: put your name here
+- **Owner:** Namatovu Maxensia Lubega
 - **Package:** `project/staff_licences/`
 - **Main classes (suggested):** Staff, Driver, Mechanic, SafetyOfficer, Dispatcher, Manager, DrivingLicence
 - **Test file:** `tests/test_staff_licences.py`
@@ -103,4 +103,4 @@ pytest tests/test_staff_licences.py
 - [ ] Replace the TODO in check() with real assertions that return PASS or FAIL.
 - [ ] Prepare 2-3 minutes of presentation notes for this module: design, one OOP principle per milestone, one live demo.
 
-**Evidence to show on presentation day:** TODO (screenshot, diagram or demo output)
+
