@@ -13,11 +13,11 @@ MODULE_TITLE = "Maintenance and Inspections"
 OWNER = "Member 4 - TODO: OKWARE GERALD JUNIOR"
 
 MILESTONES = {
-    1: ("m1_design", "Object-Oriented Design & UML Modelling"),
-    2: ("m2_encapsulation", "Encapsulation and Abstraction"),
-    3: ("m3_inheritance", "Inheritance and Code Reusability"),
-    4: ("m4_polymorphism", "Polymorphism and Flexible Behavior"),
-    5: ("m5_integrity", "Testing, Data Integrity and Presentation"),
+    1: ("M1_Design", "Object-Oriented Design & UML Modelling"),
+    2: ("M2_Encapsulation", "Encapsulation and Abstraction"),
+    3: ("M3_Inheritance", "Inheritance and Code Reusability"),
+    4: ("M4_Polymorphism", "Polymorphism and Flexible Behavior"),
+    5: ("M5_Integrity", "Testing, Data Integrity and Presentation"),
 }
 
 
