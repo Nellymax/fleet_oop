@@ -1,31 +1,97 @@
-"""Incidents, Fuel and Audit - MILESTONE 5: Testing, Data Integrity and Presentation
-
-WHAT TO DO (generic instructions - replace this text with your own notes when done)
-  1. Enforce data integrity everywhere: no negative values, no illegal state changes, no duplicates where the rules forbid them.
-  2. Write tests in tests/test_incidents_fuel_audit.py (pytest) that try to break each rule and confirm it is rejected.
-  3. Replace the TODO in check() with real assertions that return PASS or FAIL.
-  4. Prepare 2-3 minutes of presentation notes for this module: design, one OOP principle per milestone, one live demo.
-
-HINTS FOR THIS MODULE
-  Rules: Severe/Fatal incidents need a description; fatalities > 0 means the
-  incident must be Fatal; odometer readings for a vehicle never go down; the
-  audit log is append-only (no edit, no delete).
-
-HOW THIS FILE IS USED
-- main.py calls check() and shows the status it returns: "PASS", "FAIL" or "TODO".
-- Keep this file self-contained: do NOT import other modules from project/.
-- Run only this module:  python -c "import project.incidents_fuel_audit as m; print(m.run_all())"
-"""
+"""Incidents, Fuel and Audit - MILESTONE 5: Testing, Data Integrity and Presentation"""
 
 TITLE = "Testing, Data Integrity and Presentation"
-INSTRUCTIONS = "See the module docstring at the top of this file."
+INSTRUCTIONS = "See the module docstring at the top of this file"
 
+class Incident:
+    """Enforces: no negative values, Severe/Fatal need description,
+    fatalities > 0 means it must be Fatal."""
+
+    def __init__(self, trip_id, severity, injuries=0, fatalities=0, description=""):
+        if injuries < 0:
+            raise ValueError("injuries cannot be negative")
+        if fatalities < 0:
+            raise ValueError("fatalities cannot be negative")
+        if severity in ("Severe", "Fatal") and not description:
+            raise ValueError("Severe/Fatal incidents need a description")
+        if fatalities > 0 and severity != "Fatal":
+            raise ValueError("fatalities > 0 means incident must be Fatal")
+        if severity == "Fatal" and fatalities == 0:
+            raise ValueError("Fatal incident must have fatalities > 0")
+        self.trip_id = trip_id
+        self.severity = severity
+        self.injuries = injuries
+        self.fatalities = fatalities
+        self.description = description
+
+class Vehicle:
+    """Odometer readings never go down. No illegal state changes."""
+
+    def __init__(self, plate, odometer=0):
+        if odometer < 0:
+            raise ValueError("odometer cannot be negative")
+        self.plate = plate
+        self.odometer = odometer
+
+    def update_odometer(self, new_reading):
+        if new_reading < self.odometer:
+            raise ValueError("odometer can never go down")
+        self.odometer = new_reading
+        return self.odometer
+
+class AuditLog:
+    """Append-only: no edit, no delete."""
+
+    def __init__(self):
+        self._entries = []
+
+    def add(self, entry):
+        # No duplicates where rules forbid them
+        if entry in self._entries:
+            raise ValueError("duplicate entry not allowed")
+        self._entries.append(entry)
+        return entry
+
+    def entries(self):
+        # Return a copy, so caller cannot edit/delete the real log
+        return list(self._entries)
 
 def check():
-    """Return {"status": "PASS" | "FAIL" | "TODO", "message": "..."}.
+    """Return {"status": "PASS" | "FAIL" | "TODO", "message": "..."}"""
+    try:
+        # Valid cases pass
+        Incident("T1", "Minor")
+        Incident("T2", "Severe", injuries=2, description="Crash")
+        Incident("T3", "Fatal", injuries=1, fatalities=1, description="Fatal crash")
+        v = Vehicle("UAX123", 1000)
+        v.update_odometer(1200)
+        log = AuditLog()
+        log.add("T1 logged")
 
-    TODO: replace the body with real checks for this milestone. Keep returning
-    "TODO" until your work is finished, then return "PASS" when every
-    assertion holds (or "FAIL" with a message explaining what broke).
-    """
-    return {"status": "TODO", "message": "Milestone 5 not implemented yet."}
+        # Tests that try to break each rule - all must be rejected
+        tests = [
+            lambda: Incident("X", "Minor", injuries=-1),
+            lambda: Incident("X", "Minor", fatalities=-1),
+            lambda: Incident("X", "Severe", description=""),
+            lambda: Incident("X", "Fatal", description=""),
+            lambda: Incident("X", "Severe", fatalities=1, description="Bad"),
+            lambda: Incident("X", "Fatal", fatalities=0, description="Bad"),
+            lambda: Vehicle("UAX", -5),
+            lambda: v.update_odometer(1100),
+            lambda: log.add("T1 logged"),
+        ]
+        for t in tests:
+            try:
+                t()
+                return {"status": "FAIL", "message": "A bad rule was NOT rejected"}
+            except ValueError:
+                pass
+
+        # Audit log cannot be edited from outside
+        outside = log.entries()
+        outside.clear()
+        assert len(log.entries()) == 1
+
+        return {"status": "PASS", "message": "M5 works: all integrity rules enforced, bad data rejected, audit log append-only"}
+    except Exception as e:
+        return {"status": "FAIL", "message": str(e)}
