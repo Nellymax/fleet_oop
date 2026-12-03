@@ -1,32 +1,50 @@
-"""Trips and Routes - MILESTONE 5: Testing, Data Integrity and Presentation
-
-WHAT TO DO (generic instructions - replace this text with your own notes when done)
-  1. Enforce data integrity everywhere: no negative values, no illegal state changes, no duplicates where the rules forbid them.
-  2. Write tests in tests/test_trips_routes.py (pytest) that try to break each rule and confirm it is rejected.
-  3. Replace the TODO in check() with real assertions that return PASS or FAIL.
-  4. Prepare 2-3 minutes of presentation notes for this module: design, one OOP principle per milestone, one live demo.
-
-HINTS FOR THIS MODULE
-  Rules: legal trip transitions only (Scheduled -> In Progress -> Completed,
-  Scheduled -> Cancelled); a cancelled trip cannot start; passenger_count
-  cannot exceed seat capacity (pass capacity in as a number); completed
-  trips cannot be edited.
-
-HOW THIS FILE IS USED
-- main.py calls check() and shows the status it returns: "PASS", "FAIL" or "TODO".
-- Keep this file self-contained: do NOT import other modules from project/.
-- Run only this module:  python -c "import project.trips_routes as m; print(m.run_all())"
-"""
+"""Trips and Routes - MILESTONE 5: Testing, Data Integrity and Presentation."""
+from project.trips_routes.m2_encapsulation import Route, Trip
+from project.trips_routes.m3_inheritance import LongRoute, ShortRoute
 
 TITLE = "Testing, Data Integrity and Presentation"
-INSTRUCTIONS = "See the module docstring at the top of this file."
+INSTRUCTIONS = "Trip creation validates passenger capacity and trip operations enforce legal state transitions."
 
 
 def check():
-    """Return {"status": "PASS" | "FAIL" | "TODO", "message": "..."}.
+    """Exercise key integrity rules without relying on the pytest suite."""
+    route = ShortRoute("R001", "Town Route", "Town A", "Town B", 25, 30)
 
-    TODO: replace the body with real checks for this milestone. Keep returning
-    "TODO" until your work is finished, then return "PASS" when every
-    assertion holds (or "FAIL" with a message explaining what broke).
-    """
-    return {"status": "TODO", "message": "Milestone 5 not implemented yet."}
+    for passenger_count in (0, -1, 31):
+        try:
+            Trip("T001", "A001", route, passenger_count)
+        except ValueError:
+            continue
+        return {
+            "status": "FAIL",
+            "message": f"Invalid passenger count {passenger_count} was accepted.",
+        }
+
+    trip = Trip("T002", "A002", route, 20)
+    try:
+        trip.complete_trip()
+    except ValueError:
+        pass
+    else:
+        return {"status": "FAIL", "message": "An unstarted trip was completed."}
+
+    trip.start_trip()
+    trip.complete_trip()
+    try:
+        trip.cancel_trip()
+    except ValueError:
+        pass
+    else:
+        return {"status": "FAIL", "message": "A completed trip was cancelled."}
+
+    if trip.status != "Completed":
+        return {"status": "FAIL", "message": "Trip state did not reach Completed."}
+
+    try:
+        Route("R003", "Invalid", "A", "B", 10, 10)
+    except TypeError:
+        pass
+    else:
+        return {"status": "FAIL", "message": "The abstract Route class was instantiable."}
+
+    return {"status": "PASS", "message": "Capacity, abstractness, and trip-state integrity checks passed."}

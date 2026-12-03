@@ -1,38 +1,22 @@
-"""Trips and Routes - MILESTONE 1: Object-Oriented Design & UML Modelling
-
-WHAT TO DO (generic instructions - replace this text with your own notes when done)
-  1. Identify the main classes, their attributes, methods and relationships for THIS module.
-  2. Draw a UML class diagram (docs/uml.md holds the starter) showing inheritance, association/aggregation and multiplicity.
-  3. Explain, in docs/trips_routes.md, why you chose each relationship type.
-  4. Record your class list in the DESIGN dictionary below so main.py can see it.
-
-HINTS FOR THIS MODULE
-  Candidate classes: Route (base), ShortRoute, LongRoute, Trip.
-  Relationships: Route 1 -- 0..* Trip (association). A Trip refers to its
-  vehicle assignment by assignment_id only (no import from another module).
-
-HOW THIS FILE IS USED
-- main.py calls check() and shows the status it returns: "PASS", "FAIL" or "TODO".
-- Keep this file self-contained: do NOT import other modules from project/.
-- Run only this module:  python -c "import project.trips_routes as m; print(m.run_all())"
-"""
+"""Trips and Routes - MILESTONE 1: Object-Oriented Design & UML Modelling."""
 
 TITLE = "Object-Oriented Design & UML Modelling"
-INSTRUCTIONS = "See the module docstring at the top of this file."
+INSTRUCTIONS = "Route is specialized by ShortRoute and LongRoute; Trip is associated with a Route."
 
-# TODO: fill this in with your real class plan (class name -> short purpose).
 DESIGN = {
-    # "ClassName": "what it represents",
+    "Route": "Abstract route data and the fare and duration interface.",
+    "ShortRoute": "Route specialization with short-route fare and speed rules.",
+    "LongRoute": "Route specialization with long-route fare and speed rules.",
+    "Trip": "A passenger trip associated with a route and its assignment identifier.",
 }
 
 
 def check():
-    """Return {"status": "PASS" | "FAIL" | "TODO", "message": "..."}.
-
-    TODO: replace the body with real checks for this milestone. Keep returning
-    "TODO" until your work is finished, then return "PASS" when every
-    assertion holds (or "FAIL" with a message explaining what broke).
-    """
-    if not DESIGN:
-        return {"status": "TODO", "message": "Fill the DESIGN dictionary with your classes."}
-    return {"status": "PASS", "message": f"{len(DESIGN)} classes planned."}
+    """Report the classes and relationships in this module's design."""
+    required = {"Route", "ShortRoute", "LongRoute", "Trip"}
+    if set(DESIGN) != required:
+        return {"status": "FAIL", "message": "The design must include all four domain classes."}
+    return {
+        "status": "PASS",
+        "message": "Four classes planned; route inheritance and Trip-to-Route association are defined.",
+    }

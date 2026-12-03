@@ -1,38 +1,30 @@
-"""Incidents, Fuel and Audit - MILESTONE 1: Object-Oriented Design & UML Modelling
-
-WHAT TO DO (generic instructions - replace this text with your own notes when done)
-  1. Identify the main classes, their attributes, methods and relationships for THIS module.
-  2. Draw a UML class diagram (docs/uml.md holds the starter) showing inheritance, association/aggregation and multiplicity.
-  3. Explain, in docs/incidents_fuel_audit.md, why you chose each relationship type.
-  4. Record your class list in the DESIGN dictionary below so main.py can see it.
-
-HINTS FOR THIS MODULE
-  Candidate classes: Incident (base) with severity subclasses, FuelRecord,
-  AuditEntry, AuditLog. Relationships: AuditLog 1 o-- 0..* AuditEntry
-  (aggregation); Incident and FuelRecord refer to trip_id / vehicle_id only.
-
-HOW THIS FILE IS USED
-- main.py calls check() and shows the status it returns: "PASS", "FAIL" or "TODO".
-- Keep this file self-contained: do NOT import other modules from project/.
-- Run only this module:  python -c "import project.incidents_fuel_audit as m; print(m.run_all())"
-"""
+"""Incidents, Fuel and Audit - MILESTONE 1: Object-Oriented Design & UML Modelling"""
 
 TITLE = "Object-Oriented Design & UML Modelling"
-INSTRUCTIONS = "See the module docstring at the top of this file."
+INSTRUCTIONS = "See the module docstring at the top of this file"
 
-# TODO: fill this in with your real class plan (class name -> short purpose).
 DESIGN = {
-    # "ClassName": "what it represents",
+    "Incident": "Base class: incident_id, vehicle_id, severity, description, status. Methods: close(), summary().",
+    "MinorIncident": "Subclass of Incident - Low severity, small damage, no injuries. Inherits from Incident.",
+    "SevereIncident": "Subclass of Incident - Severe severity, needs description. Inherits from Incident.",
+    "CriticalIncident": "Subclass of Incident - Critical severity, needs description, may be fatal. Inherits from Incident.",
+    "FuelRecord": "One fuel filling: vehicle_id, odometer, litres, date. Refers to vehicle by vehicle_id only.",
+    "AuditEntry": "One line in audit trail: message + timestamp. Belongs to AuditLog.",
+    "AuditLog": "Holds 0..* AuditEntry objects (aggregation). Append-only: add() only, no edit/delete. Method: summary().",
 }
 
-
 def check():
-    """Return {"status": "PASS" | "FAIL" | "TODO", "message": "..."}.
-
-    TODO: replace the body with real checks for this milestone. Keep returning
-    "TODO" until your work is finished, then return "PASS" when every
-    assertion holds (or "FAIL" with a message explaining what broke).
-    """
-    if not DESIGN:
-        return {"status": "TODO", "message": "Fill the DESIGN dictionary with your classes."}
-    return {"status": "PASS", "message": f"{len(DESIGN)} classes planned."}
+    """Return {"status": "PASS" | "FAIL" | "TODO", "message": "..."}"""
+    try:
+        required = ["Incident", "FuelRecord", "AuditEntry", "AuditLog"]
+        for name in required:
+            if name not in DESIGN:
+                return {"status": "FAIL", "message": f"Missing class in DESIGN: {name}"}
+            if len(DESIGN[name].strip()) < 10:
+                return {"status": "FAIL", "message": f"Description too short for {name}"}
+        has_subclass = any("Subclass" in v for v in DESIGN.values())
+        if not has_subclass:
+            return {"status": "FAIL", "message": "No severity subclass in DESIGN"}
+        return {"status": "PASS", "message": "M1 works: 7 classes designed with inheritance + aggregation"}
+    except Exception as e:
+        return {"status": "FAIL", "message": str(e)}
