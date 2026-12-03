@@ -1,6 +1,6 @@
 # Module 1: Staff and Licences
 
-- **Owner:** TODO: put your name here
+- **Owner:** Namatovu Maxensia Lubega
 - **Package:** `project/staff_licences/`
 - **Main classes:** Staff (abstract), Driver, Mechanic, SafetyOfficer, Dispatcher, Manager, DrivingLicence, StaffRegistry
 - **Test file:** `tests/test_staff_licences.py`
